@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ranking de Fotos — Roboflow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f5f2;
+      color: #1a1a18;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .rf-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .rf-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #e0ddd5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rf-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .rf-subtitle {
+      font-size: 13px;
+      color: #666;
+      margin: 0;
+    }
+
+    .rf-header-btns {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .rf-countdown {
+      font-size: 12px;
+      color: #888;
+      background: #f0ede8;
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rf-countdown b {
+      color: #555;
+      min-width: 28px;
+      display: inline-block;
+    }
+
+    .rf-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .rf-stat {
+      background: #fff;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      border: 1px solid #e0ddd5;
+    }
+
+    .rf-stat-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+
+    .rf-stat-value {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .rf-team-bar {
+      background: #fff;
+      border: 1px solid #e0ddd5;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rf-team-label {
+      font-size: 12px;
+      color: #888;
+      font-weight: 500;
+      flex-shrink: 0;
+      padding-top: 3px;
+    }
+
+    .rf-team-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .rf-chip {
+      font-size: 11px;
+      background: #e6f1fb;
+      color: #185fa5;
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rf-chip.pending {
+      background: #f0ede8;
+      color: #888;
+    }
+
+    .progress-bar-wrap {
+      background: #e8e5dd;
+      border-radius: 99px;
+      height: 3px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 99px;
+      background: #b5d4f4;
+      transition: width 1s linear;
+    }
+
+    .rf-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .rf-search {
+      flex: 1;
+      min-width: 160px;
+      font-size: 14px;
+      padding: 7px 12px;
+      border: 1px solid #d0cdc5;
+      border-radius: 8px;
+      background: #fff;
+      color: #1a1a18;
+      outline: none;
+    }
+
+    .rf-search:focus {
+      border-color: #888;
+    }
+
+    .rf-btn {
+      font-size: 13px;
+      padding: 7px 14px;
+      border: 1px solid #d0cdc5;
+      border-radius: 8px;
+      background: #fff;
+      color: #1a1a18;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .rf-btn.active {
+      background: #f0ede8;
+      border-color: #999;
+      font-weight: 500;
+    }
+
+    .rf-btn:hover {
+      background: #f0ede8;
+    }
+
+    .rf-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .rf-last-sync {
+      font-size: 11px;
+      color: #aaa;
+      text-align: right;
+      margin-bottom: 0.75rem;
+    }
+
+    .rf-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e0ddd5;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .rf-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .rf-table th {
+      font-size: 12px;
+      font-weight: 500;
+      color: #888;
+      text-align: left;
+      padding: 8px 14px;
+      border-bottom: 1px solid #e8e5dd;
+    }
+
+    .rf-table th.right {
+      text-align: right;
+    }
+
+    .rf-row {
+      border-bottom: 1px solid #f0ede8;
+      transition: background 0.12s;
+    }
+
+    .rf-row:last-child {
+      border-bottom: none;
+    }
+
+    .rf-row:hover {
+      background: #fafaf7;
+    }
+
+    .rf-row td {
+      padding: 10px 14px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .rf-row td.right {
+      text-align: right;
+    }
+
+    .rf-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .rf-email-muted {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .rf-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: #b5d4f4;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .rf-count {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .rf-role-badge {
+      font-size: 11px;
+      background: #eaf3de;
+      color: #3B6D11;
+      border-radius: 99px;
+      padding: 2px 7px;
+      margin-left: 6px;
+      font-weight: 500;
+    }
+
+    .rf-empty {
+      text-align: center;
+      padding: 2.5rem;
+      color: #888;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .rf-error {
+      background: #fff1f1;
+      color: #a32d2d;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 13px;
+      margin-bottom: 1rem;
+      border: 1px solid #f7c1c1;
+    }
+
+    .rf-info {
+      background: #e6f1fb;
+      color: #185fa5;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 13px;
+      margin-bottom: 1rem;
+      border: 1px solid #b5d4f4;
+    }
+
+    .rf-loading {
+      text-align: center;
+      padding: 2rem;
+      color: #888;
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .spin {
+      display: inline-block;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    /* Modo TV */
+    body.tv-mode {
+      background: #1a1a18;
+      color: #f5f5f2;
+      padding: 1rem;
+    }
+    body.tv-mode .container {
+      max-width: 100%;
+    }
+    body.tv-mode .rf-header,
+    body.tv-mode .rf-team-bar,
+    body.tv-mode .progress-bar-wrap {
+      display: none !important;
+    }
+    body.tv-mode .rf-controls {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      opacity: 0.1;
+      transition: opacity 0.3s;
+      z-index: 1000;
+    }
+    body.tv-mode .rf-controls:hover {
+      opacity: 1;
+    }
+    body.tv-mode .rf-controls > *:not(#tv-mode-btn) {
+      display: none !important;
+    }
+    body.tv-mode .rf-card {
+      background: #2a2a24;
+      border-color: #3a3a34;
+    }
+    body.tv-mode .rf-table th {
+      color: #aaa;
+      border-bottom-color: #3a3a34;
+      font-size: 18px;
+    }
+    body.tv-mode .rf-row {
+      border-bottom-color: #3a3a34;
+    }
+    body.tv-mode .rf-row:hover {
+      background: #33332b;
+    }
+    body.tv-mode .rf-row td {
+      font-size: 20px;
+      padding: 15px 14px;
+    }
+    body.tv-mode .rf-email-muted {
+      font-size: 16px;
+      color: #aaa;
+    }
+    body.tv-mode .rf-count {
+      font-size: 22px;
+    }
+    body.tv-mode .rf-bar {
+      height: 10px;
+    }
+    body.tv-mode .rf-stat {
+      background: #2a2a24;
+      border-color: #3a3a34;
+    }
+    body.tv-mode .rf-stat-label {
+      color: #aaa;
+      font-size: 16px;
+    }
+    body.tv-mode .rf-stat-value {
+      font-size: 32px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="rf-header">
+      <div class="rf-logo"><i class="ti ti-trophy" style="font-size:20px; color:#185fa5;"></i></div>
+      <div>
+        <p class="rf-title">Ranking de fotos</p>
+        <p class="rf-subtitle">Membros do time · atualização automática a cada 2 min</p>
+      </div>
+      <div class="rf-header-btns">
+        <div class="rf-countdown">
+          <i class="ti ti-clock" style="font-size:13px;"></i> Próxima em <b id="countdown">2:00</b>
+        </div>
+        <button class="rf-btn" onclick="syncNow()" id="rf-sync-btn">
+          <i class="ti ti-refresh" style="font-size:14px; vertical-align:-2px;"></i> Sincronizar
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:100%;"></div>
+    </div>
+
+    <div id="rf-error" style="display:none;" class="rf-error"></div>
+    <div id="rf-info" style="display:none;" class="rf-info"></div>
+
+    <div class="rf-stats">
+      <div class="rf-stat">
+        <div class="rf-stat-label">Total de usuários</div>
+        <div class="rf-stat-value" id="stat-users">—</div>
+      </div>
+      <div class="rf-stat">
+        <div class="rf-stat-label">Total anotadas</div>
+        <div class="rf-stat-value" id="stat-photos">—</div>
+      </div>
+      <div class="rf-stat">
+        <div class="rf-stat-label">Média por usuário</div>
+        <div class="rf-stat-value" id="stat-avg">—</div>
+      </div>
+      <div class="rf-stat">
+        <div class="rf-stat-label">Top anotador</div>
+        <div class="rf-stat-value" id="stat-top">—</div>
+      </div>
+    </div>
+
+    <div class="rf-team-bar">
+      <span class="rf-team-label"><i class="ti ti-users" style="font-size:13px;vertical-align:-2px;margin-right:3px;"></i>Time:</span>
+      <div class="rf-team-chips" id="team-chips">
+        <span class="rf-chip pending"><i class="ti ti-loader spin" style="font-size:11px;"></i> Carregando...</span>
+      </div>
+    </div>
+    <div class="rf-controls">
+      <input class="rf-search" id="rf-search" type="text" placeholder="Buscar por email..." oninput="render()">
+      <button class="rf-btn" id="sort-uploaded" onclick="setSort('uploaded')">Mais enviadas</button>
+      <button class="rf-btn active" id="sort-annotated" onclick="setSort('annotated')">Mais anotadas</button>
+      <button class="rf-btn" id="sort-email" onclick="setSort('email')">A–Z</button>
+      <button class="rf-btn" id="filter-today" onclick="togglePeriod()">Ver Hoje</button>
+      <button class="rf-btn" id="tv-mode-btn" onclick="toggleTVMode()"><i class="ti ti-device-tv"></i> Modo TV</button>
+    </div>
+    <p class="rf-last-sync" id="last-sync-txt"></p>
+
+    <div class="rf-card">
+      <div id="rf-body">
+      </div>
+    </div>
+
+  </div>
+  <script>
+    const API_KEY = "TBGo12iYlLHLU3v9S4fo";
+    const INTERVAL_MS = 2 * 60 * 1000;
+
+    let users = JSON.parse(localStorage.getItem('rf_users') || '[]').map(u => ({
+      email: u.email,
+      name: u.name || '',
+      role: u.role || '',
+      uploaded: u.uploaded !== undefined ? u.uploaded : (u.count || 0),
+      annotated: u.annotated !== undefined ? u.annotated : 0
+    }));
+    let teamMembers = [];
+    let sortBy = 'annotated';
+    let workspace = '';
+    let isSyncing = false;
+    let countdownSec = INTERVAL_MS / 1000;
+    let cdTimer, autoTimer;
+    let period = 'all'; // 'all' ou 'today'
+    let isTVMode = false;
+
+    const avatarColors = ['#B5D4F4', '#9FE1CB', '#F5C4B3', '#F4C0D1', '#C0DD97', '#FAC775', '#CECBF6'];
+    const avatarText = ['#0C447C', '#085041', '#993C1D', '#993556', '#3B6D11', '#854F0B', '#3C3489'];
+
+    function save() { localStorage.setItem('rf_users', JSON.stringify(users)); }
+
+    function avatarStyle(email) {
+      let h = 0;
+      for (let c of email) h = (h * 31 + c.charCodeAt(0)) & 0xffff;
+      const i = h % avatarColors.length;
+      return `background:${avatarColors[i]};color:${avatarText[i]};`;
+    }
+
+    function initials(name, email) {
+      const src = (name && name.trim()) ? name.trim() : email.split('@')[0].replace(/[._-]/g, ' ');
+      const parts = src.split(' ').filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return src.slice(0, 2).toUpperCase();
+    }
+
+    function setSort(s) {
+      sortBy = s;
+      document.getElementById('sort-uploaded').classList.toggle('active', s === 'uploaded');
+      document.getElementById('sort-annotated').classList.toggle('active', s === 'annotated');
+      document.getElementById('sort-email').classList.toggle('active', s === 'email');
+      render();
+    }
+
+    function togglePeriod() {
+      period = period === 'all' ? 'today' : 'all';
+      document.getElementById('filter-today').textContent = period === 'all' ? 'Ver Hoje' : 'Ver Tudo';
+      document.getElementById('filter-today').classList.toggle('active', period === 'today');
+      syncNow();
+    }
+
+    function toggleTVMode() {
+      isTVMode = !isTVMode;
+      document.body.classList.toggle('tv-mode', isTVMode);
+      document.getElementById('tv-mode-btn').classList.toggle('active', isTVMode);
+      document.getElementById('tv-mode-btn').innerHTML = isTVMode ? '<i class="ti ti-device-tv"></i> Sair Modo TV' : '<i class="ti ti-device-tv"></i> Modo TV';
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('rf-error');
+      el.style.display = 'block';
+      el.innerHTML = `<i class="ti ti-alert-circle" style="font-size:14px;vertical-align:-2px;margin-right:6px;"></i>${msg}`;
+    }
+    function hideError() { document.getElementById('rf-error').style.display = 'none'; }
+    function showInfo(msg) {
+      const el = document.getElementById('rf-info');
+      el.style.display = 'block';
+      el.innerHTML = `<i class="ti ti-info-circle" style="font-size:14px;vertical-align:-2px;margin-right:6px;"></i>${msg}`;
+    }
+    function hideInfo() { document.getElementById('rf-info').style.display = 'none'; }
+
+    function updateStats() {
+      const totalUploaded = users.reduce((a, u) => a + (u.uploaded || 0), 0);
+      const totalAnnotated = users.reduce((a, u) => a + (u.annotated || 0), 0);
+      const top = users.length ? Math.max(...users.map(u => u.annotated || 0)) : 0;
+      
+      document.getElementById('stat-users').textContent = users.length;
+      document.getElementById('stat-photos').textContent = totalAnnotated.toLocaleString('pt-BR');
+      document.getElementById('stat-avg').textContent = users.length ? Math.round(totalAnnotated / users.length) : '—';
+      document.getElementById('stat-top').textContent = top.toLocaleString('pt-BR');
+    }
+
+    function renderTeamChips() {
+      const chips = document.getElementById('team-chips');
+      if (!teamMembers.length) {
+        chips.innerHTML = '<span class="rf-chip pending">Nenhum membro via API</span>';
+        return;
+      }
+      chips.innerHTML = teamMembers.map(m =>
+        `<span class="rf-chip"><i class="ti ti-user" style="font-size:11px;"></i>${m.name || m.email.split('@')[0]}</span>`
+      ).join('');
+    }
+
+    function render() {
+      updateStats();
+      renderTeamChips();
+      const q = document.getElementById('rf-search').value.toLowerCase();
+      let list = users.filter(u => u.email.toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q));
+      
+      if (sortBy === 'uploaded') list.sort((a, b) => b.uploaded - a.uploaded);
+      else if (sortBy === 'annotated') list.sort((a, b) => b.annotated - a.annotated);
+      else list.sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
+
+      const metric = sortBy === 'email' ? 'annotated' : sortBy;
+      const max = list.length ? Math.max(...list.map(u => u[metric] || 0)) : 1;
+
+      if (!list.length) {
+        document.getElementById('rf-body').innerHTML = '<div class="rf-empty"><i class="ti ti-mood-empty" style="font-size:28px;display:block;margin:0 auto 8px;"></i>Nenhum membro encontrado</div>';
+        return;
+      }
+
+      const rows = list.map((u, i) => {
+        const rank = i + 1;
+        let icon = `<span style="font-size:13px;color:#aaa;">#${rank}</span>`;
+        if (rank === 1) icon = '<i class="ti ti-trophy" style="font-size:16px;color:#B87D0A;"></i>';
+        if (rank === 2) icon = '<i class="ti ti-medal"  style="font-size:16px;color:#6B7280;"></i>';
+        if (rank === 3) icon = '<i class="ti ti-medal"  style="font-size:16px;color:#92400E;"></i>';
+        
+        const val = u[metric] || 0;
+        const barW = Math.max(4, Math.round((val / max) * 100));
+        const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+        
+        const displayName = u.name || u.email.split('@')[0];
+        const badge = u.role ? `<span class="rf-role-badge">${u.role}</span>` : '';
+
+        const uploadedHtml = sortBy === 'uploaded' ? `
+          <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;">
+            <div class="rf-bar" style="width:${barW}px;"></div>
+            <span class="rf-count">${(u.uploaded || 0).toLocaleString('pt-BR')}</span>
+          </div>
+        ` : `${(u.uploaded || 0).toLocaleString('pt-BR')}`;
+
+        const annotatedHtml = sortBy === 'annotated' || sortBy === 'email' ? `
+          <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;">
+            <div class="rf-bar" style="width:${barW}px;"></div>
+            <span class="rf-count">${(u.annotated || 0).toLocaleString('pt-BR')}</span>
+          </div>
+        ` : `${(u.annotated || 0).toLocaleString('pt-BR')}`;
+
+        return `<tr class="rf-row">
+          <td style="width:36px;">${icon}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="rf-avatar" style="${avatarStyle(u.email)}">${initials(u.name, u.email)}</div>
+              <div>
+                <div style="font-size:13px;font-weight:500;">${displayName}${badge}</div>
+                <div class="rf-email-muted">${u.email}</div>
+              </div>
+            </div>
+          </td>
+          <td class="right">${uploadedHtml}</td>
+          <td class="right">${annotatedHtml}</td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('rf-body').innerHTML = `
+        <table class="rf-table">
+          <thead><tr>
+            <th></th>
+            <th>Usuário</th>
+            <th class="right">Enviadas</th>
+            <th class="right">Anotadas</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    // ── Countdown ─────────────────────────────────────────────────────────────────
+    function startCountdown() {
+      clearInterval(cdTimer);
+      countdownSec = INTERVAL_MS / 1000;
+      tick();
+      cdTimer = setInterval(tick, 1000);
+    }
+    function tick() {
+      if (countdownSec > 0) countdownSec--;
+      const m = Math.floor(countdownSec / 60), s = countdownSec % 60;
+      document.getElementById('countdown').textContent = `${m}:${String(s).padStart(2, '0')}`;
+      document.getElementById('progress-bar').style.width = ((countdownSec / (INTERVAL_MS / 1000)) * 100) + '%';
+    }
+
+    // ── Buscar membros do time ────────────────────────────────────────────────────
+    async function fetchTeamMembers(ws) {
+      try {
+        const r = await fetch(`https://api.roboflow.com/${ws}/members?api_key=${API_KEY}`);
+        const d = await r.json();
+        const list = d.members || d.users || d.team || [];
+        if (list.length) return list.map(m => ({
+          email: m.email || m.user?.email || '',
+          name: m.name || m.user?.name || m.fullName || '',
+          role: m.role || m.permission || ''
+        })).filter(m => m.email);
+      } catch (e) { }
+
+      try {
+        const r2 = await fetch(`https://api.roboflow.com/${ws}/team?api_key=${API_KEY}`);
+        const d2 = await r2.json();
+        const list2 = d2.members || d2.users || d2.team || [];
+        return list2.map(m => ({
+          email: m.email || m.user?.email || '',
+          name: m.name || m.user?.name || m.fullName || '',
+          role: m.role || m.permission || ''
+        })).filter(m => m.email);
+      } catch (e) { }
+
+      return [];
+    }
+
+    // ── Contar imagens por usuário ────────────────────────────────────────────────
+    async function fetchImageCounts(ws) {
+      const projRes = await fetch(`https://api.roboflow.com/${ws}?api_key=${API_KEY}`);
+      const projData = await projRes.json();
+      const projects = projData.workspace?.projects || [];
+      const countMap = {};
+
+      for (const proj of projects) {
+        try {
+          const r = await fetch(`https://api.roboflow.com/${ws}/${proj.id}/images?api_key=${API_KEY}&limit=10000`);
+          const d = await r.json();
+          for (const img of (d.images || [])) {
+            const email = img.created?.email || img.owner || img.uploadedBy || null;
+            if (email) countMap[email] = (countMap[email] || 0) + 1;
+          }
+        } catch (e) { }
+      }
+      return countMap;
+    }
+
+    // ── Sync principal ────────────────────────────────────────────────────────────
+    async function syncNow() {
+      if (isSyncing) return;
+      isSyncing = true;
+      hideError(); hideInfo();
+
+      const btn = document.getElementById('rf-sync-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ti ti-loader spin" style="font-size:14px;vertical-align:-2px;"></i> Sincronizando...';
+
+      const isFirst = users.length === 0;
+      if (isFirst) {
+        document.getElementById('rf-body').innerHTML = `
+      <div class="rf-loading">
+        <i class="ti ti-loader spin" style="font-size:26px;display:block;margin:0 auto 10px;"></i>
+        Autenticando no Roboflow...
+      </div>`;
+      }
+
+      try {
+        if (!workspace) {
+          const r = await fetch(`https://api.roboflow.com/?api_key=${API_KEY}`);
+          const d = await r.json();
+          if (!d || d.status === 'error') throw new Error(d?.message || 'Falha na autenticação');
+          workspace = d.workspace;
+          if (!workspace) throw new Error('Workspace não identificado');
+        }
+
+        const members = await fetchTeamMembers(workspace);
+        teamMembers = members;
+
+        const uploadedMap = await fetchImageCounts(workspace);
+
+        const today = new Date().toISOString().split('T')[0];
+        const startDate = period === 'today' ? today : '2023-08-01';
+        const statsRes = await fetch(`https://api.roboflow.com/${workspace}/stats?api_key=${API_KEY}&startDate=${startDate}&endDate=${today}`);
+        const statsData = await statsRes.json();
+
+        const labelerMap = {};
+        if (statsData.labelers) {
+          statsData.labelers.forEach(l => { labelerMap[l.id] = l.email; });
+        }
+
+        const annotatedMap = {};
+        if (statsData.data) {
+          statsData.data.forEach(d => {
+            const email = labelerMap[d.labelerId];
+            if (email) annotatedMap[email] = (annotatedMap[email] || 0) + (d.imagesLabeled || 0);
+          });
+        }
+
+        const memberMap = {};
+        for (const m of members) memberMap[m.email] = m;
+
+        const allEmails = new Set([...Object.keys(uploadedMap), ...Object.keys(annotatedMap), ...members.map(m => m.email)]);
+        
+        const newUsers = Array.from(allEmails).map(email => {
+          const m = memberMap[email] || {};
+          const uploaded = uploadedMap[email] || 0;
+          const annotated = annotatedMap[email] || 0;
+          return {
+            email,
+            name: m.name || '',
+            role: m.role || '',
+            uploaded,
+            annotated
+          };
+        });
+
+        users = newUsers;
+        save();
+
+        const totalAnnotated = users.reduce((a, u) => a + u.annotated, 0);
+        const now = new Date();
+        const periodTxt = period === 'today' ? ' (Hoje)' : '';
+        document.getElementById('last-sync-txt').textContent =
+          `Última atualização: ${now.toLocaleTimeString('pt-BR')} · ${users.length} membro(s) · ${totalAnnotated.toLocaleString('pt-BR')} fotos anotadas${periodTxt}`;
+
+        render();
+      } catch (e) {
+        showError(`Erro ao sincronizar: ${e.message}`);
+        if (users.length === 0) {
+          document.getElementById('rf-body').innerHTML = `
+        <div class="rf-empty">
+          <i class="ti ti-wifi-off" style="font-size:28px;display:block;margin:0 auto 8px;"></i>
+          Não foi possível carregar os dados.<br>
+          <small>Verifique a chave de API e tente novamente.</small>
+        </div>`;
+        } else {
+          render();
+        }
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ti ti-refresh" style="font-size:14px;vertical-align:-2px;"></i> Sincronizar';
+      isSyncing = false;
+      startCountdown();
+    }
+
+
+
+    // ── Auto refresh ──────────────────────────────────────────────────────────────
+    function startAutoRefresh() {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(syncNow, INTERVAL_MS);
+    }
+
+    startCountdown();
+    startAutoRefresh();
+    syncNow();
+  </script>
+</body>
+
+</html>
