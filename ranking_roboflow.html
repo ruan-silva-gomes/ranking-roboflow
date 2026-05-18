@@ -430,11 +430,67 @@
     body.tv-mode .rf-stat-value {
       font-size: 32px;
     }
+    .pwd-overlay {
+      position: fixed;
+      inset: 0;
+      background: #f5f5f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .pwd-modal {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      border: 1px solid #e0ddd5;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      width: 100%;
+      max-width: 320px;
+    }
+    .pwd-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d0cdc5;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+    }
+    .pwd-input:focus {
+      border-color: #185fa5;
+    }
+    .pwd-btn {
+      width: 100%;
+      padding: 10px;
+      background: #185fa5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .pwd-btn:hover {
+      background: #144e8a;
+    }
   </style>
 </head>
 
 <body>
-  <div class="container">
+  <div id="pwd-overlay" class="pwd-overlay">
+    <div class="pwd-modal">
+      <i class="ti ti-lock" style="font-size:32px; color:#185fa5;"></i>
+      <h3 style="margin-top:10px; font-weight:600;">Acesso Restrito</h3>
+      <input type="password" id="pwd-input" class="pwd-input" placeholder="Digite a senha" onkeypress="if(event.key === 'Enter') checkPwd()">
+      <button class="pwd-btn" onclick="checkPwd()">Entrar</button>
+      <p id="pwd-error" style="color:red; font-size:13px; margin-top:10px; display:none;">Senha incorreta.</p>
+    </div>
+  </div>
+
+  <div class="container" id="main-container" style="display: none;">
 
     <div class="rf-header">
       <div class="rf-logo"><i class="ti ti-trophy" style="font-size:20px; color:#185fa5;"></i></div>
@@ -838,9 +894,18 @@
       autoTimer = setInterval(syncNow, INTERVAL_MS);
     }
 
-    startCountdown();
-    startAutoRefresh();
-    syncNow();
+    function checkPwd() {
+      const pwd = document.getElementById('pwd-input').value;
+      if (pwd === '1805') {
+        document.getElementById('pwd-overlay').style.display = 'none';
+        document.getElementById('main-container').style.display = 'block';
+        startCountdown();
+        startAutoRefresh();
+        syncNow();
+      } else {
+        document.getElementById('pwd-error').style.display = 'block';
+      }
+    }
   </script>
 </body>
 
